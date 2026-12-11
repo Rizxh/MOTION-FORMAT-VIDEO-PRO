@@ -37,6 +37,8 @@ python tools/tts.py kata <nama>
 ```
 Suara cewek: Gadis (`id-ID-GadisNeural`) datar. Kandidat multilingual yang lebih hidup: Ava, Emma, Thalita
 (`--suara en-US-AvaMultilingualNeural --laju=+4% --nada=+0Hz`), contoh di `uji-suara/cewek/`.
+Versi lembut: `--laju=-4% --nada=-2Hz --filter lembut --jeda 1.3` (juga `ms-MY-YasminNeural`, logat Melayu),
+contoh di `uji-suara/cewek-lembut/`.
 Cara lama: `--satu-tarikan --filter lama`.
 Keluarannya sama (`vo-01.mp3` + `vo-01.kata.json`), jadi bisa ditukar ke suara clone Ko Popo kapan saja.
 

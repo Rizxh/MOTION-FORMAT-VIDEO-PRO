@@ -19,6 +19,7 @@ Suara cewek: id-ID-GadisNeural dinilai datar/jelek (2026-12-11). Kandidat yang l
   bahasa Indonesia): en-US-AvaMultilingualNeural, en-US-EmmaMultilingualNeural, pt-BR-ThalitaMultilingualNeural,
   pakai --laju=+4% --nada=+0Hz. Contoh: uji-suara/cewek/.
 --satu-tarikan = seluruh teks satu panggilan (cara lama). --filter lama = rantai ffmpeg lama (bas hangat).
+Lembut (suara cewek tenang): --laju=-4% --nada=-2Hz --filter lembut --jeda 1.3.
 Tulis --laju=+6% / --nada=-2Hz dengan tanda '=' (tanpa itu, nilai negatif dianggap opsi).
 Catatan: butuh internet (layanan suara Microsoft Edge). Bukan suara clone; clone Ko Popo tetap di tools/tts.py.
 """
@@ -32,6 +33,10 @@ RANTAI = {
                 'equalizer=f=4500:t=q:w=1.4:g=2,deesser=i=0.4,'
                 'acompressor=threshold=-20dB:ratio=2:attack=12:release=160,'
                 'aecho=0.9:0.9:23|41:0.07|0.04,loudnorm=I=-16:TP=-1.5:LRA=11'),
+    # lembut: bas hangat, presence & desis diredam, kompresi pelan, ruang sedikit lebih lebar
+    'lembut': ('highpass=f=70,equalizer=f=220:t=q:w=1:g=1.5,equalizer=f=3500:t=q:w=1.5:g=-2,highshelf=f=7500:g=-3,'
+               'deesser=i=0.6,acompressor=threshold=-22dB:ratio=1.6:attack=20:release=250,'
+               'aecho=0.9:0.9:31|57:0.08|0.05,loudnorm=I=-16:TP=-2:LRA=12'),
     'lama': ('highpass=f=70,equalizer=f=160:t=q:w=1:g=2.5,equalizer=f=3200:t=q:w=1.2:g=1.5,'
              'acompressor=threshold=-18dB:ratio=2.5:attack=8:release=120,loudnorm=I=-16:TP=-1.5:LRA=9'),
 }
@@ -138,7 +143,7 @@ def cmd_vo(a):
                      for x in klip(k, a.suara, f'{laju:+d}%', f'{nada:+d}Hz', wav)]
             daftar.append(wav); t += durasi(wav)
             if i < len(potong) - 1:
-                j = max(.1, JEDA.get(k[-1], JEDA['.']) - AWAL)
+                j = max(.1, JEDA.get(k[-1], JEDA['.']) * a.jeda - AWAL)
                 hening = tmp / f'{i:02d}-jeda.wav'
                 ff('-f', 'lavfi', '-i', 'anullsrc=r=44100:cl=mono', '-t', f'{j:.3f}', str(hening))
                 daftar.append(hening); t += durasi(hening)
@@ -168,6 +173,7 @@ def main():
     v.add_argument('--suara', default='id-ID-ArdiNeural'); v.add_argument('--laju', default='+6%'); v.add_argument('--nada', default='-2Hz')
     v.add_argument('--satu-tarikan', action='store_true', help='seluruh teks satu panggilan (cara lama)')
     v.add_argument('--filter', choices=sorted(RANTAI), default='natural')
+    v.add_argument('--jeda', type=float, default=1.0, help='pengali jeda antar-kalimat (lembut: 1.3)')
     a = ap.parse_args()
     {'vo': cmd_vo, 'suara': cmd_suara}[a.cmd](a)
 
