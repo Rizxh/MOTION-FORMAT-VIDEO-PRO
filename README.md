@@ -26,12 +26,18 @@ python %USERPROFILE%\.claude\skills\motion-format\scripts\mf.py render proyek\<n
 
 Kredit ElevenLabs hanya terpakai kalau ada `--ya`. Default VO: stability 0.5, similarity 0.9, tempo 1.1.
 
-**VO gratis (tanpa kredit, saat kuota ElevenLabs habis):** edge-tts, suara `id-ID-ArdiNeural`.
+**VO gratis (tanpa kredit, saat kuota ElevenLabs habis):** edge-tts, suara `id-ID-ArdiNeural` setelan "natural":
+laju +6%, nada -2Hz, satu klip per kalimat (tanya nada +2Hz, kalimat pendek sedikit lambat, jeda 0,32/0,42 dtk),
+filter jernih -16 LUFS. Contoh yang dipilih: `uji-suara/ardi-natural/D-natural-tutur.mp3`.
+Tulis naskah gaya tutur ("Udah", "nggak", "Coba deh", koma di tempat ambil napas): itu yang paling bikin hidup.
 ```
 python -m pip install edge-tts
-python tools	ts_gratis.py vo <nama> --no 1 --teks "Kalimat..." --laju +4%
-python tools	ts.py kata <nama>
+python tools/tts_gratis.py vo <nama> --no 1 --teks "Kalimat..."
+python tools/tts.py kata <nama>
 ```
+Suara cewek: Gadis (`id-ID-GadisNeural`) datar. Kandidat multilingual yang lebih hidup: Ava, Emma, Thalita
+(`--suara en-US-AvaMultilingualNeural --laju=+4% --nada=+0Hz`), contoh di `uji-suara/cewek/`.
+Cara lama: `--satu-tarikan --filter lama`.
 Keluarannya sama (`vo-01.mp3` + `vo-01.kata.json`), jadi bisa ditukar ke suara clone Ko Popo kapan saja.
 
 ## Gaya Toon 3D (Shifu Po)

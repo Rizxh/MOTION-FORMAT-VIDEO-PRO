@@ -73,13 +73,15 @@ Isi `ELEVENLABS_API_KEY` dengan kunci akun sendiri. `.env` tidak pernah ikut ke 
 Kredit baru terpakai bila perintah `tools/tts.py` diberi `--ya`.
 
 Tanpa kunci ElevenLabs, pakai VO gratis: `python -m pip install edge-tts`, lalu `tools/tts_gratis.py` (lihat README).
-Suara gratis yang dipakai sekarang (lebih hidup dari `id-ID-ArdiNeural` yang terdengar kaku):
+Bawaan `tools/tts_gratis.py` sekarang Ardi setelan "natural" (laju +6%, nada -2Hz, satu klip per kalimat, naskah gaya tutur;
+contoh `uji-suara/ardi-natural/D-natural-tutur.mp3`). Ardi lama (laju -4%, nada -6Hz) terdengar kaku. Pilihan lain:
 
 | Peran | Suara | Contoh |
 |---|---|---|
-| Narator Ko Popo / dokumenter | `en-US-AndrewMultilingualNeural`, laju +2..+6%, nada -4..-6Hz | `python tools	ts_gratis.py vo <proyek> --no 1 --teks "..." --suara en-US-AndrewMultilingualNeural --laju=+4% --nada=-6Hz` |
+| Narator Ko Popo / dokumenter | `en-US-AndrewMultilingualNeural`, laju +2..+6%, nada -4..-6Hz | `python tools/tts_gratis.py vo <proyek> --no 1 --teks "..." --suara en-US-AndrewMultilingualNeural --laju=+4% --nada=-6Hz` |
 | Tokoh muda (dialog) | `en-US-BrianMultilingualNeural` +8% +2Hz | satu klip per kalimat, jeda 0,3–0,5 dtk |
 | Tokoh dewasa/tua (dialog) | `en-AU-WilliamMultilingualNeural` -2..-4%, -2..-10Hz | |
+| Narator cewek (kandidat) | `en-US-AvaMultilingualNeural` / `en-US-EmmaMultilingualNeural` / `pt-BR-ThalitaMultilingualNeural`, +4%, +0Hz | contoh `uji-suara/cewek/`; Gadis terlalu datar |
 
 Tulis `--laju=+4%` dengan tanda `=` (tanpa itu, nilai negatif dianggap opsi).
 

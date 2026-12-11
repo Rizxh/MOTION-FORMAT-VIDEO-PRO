@@ -56,7 +56,7 @@
 | `SETUP.md` | panduan pasang di komputer baru (clone → skill sendiri → `toon-addon/pasang.py` → cek → render) |
 | `toon-addon/pasang.py` | memasang add-on ke skill Motion Format lokal (idempoten, cadangan `*.sebelum-toon`, `--cek`) |
 | `tools/tts.py` | VO/SFX ElevenLabs (suara clone "KO POPO BERCERITA" `d7XUsgDgmf1xpHAogu7G`); `kata` → kata.js |
-| `tools/tts_gratis.py` | **VO gratis** edge-tts `id-ID-ArdiNeural` (laju +4%, nada -6Hz) + waktu kata; format sama dgn tts.py |
+| `tools/tts_gratis.py` | **VO gratis** edge-tts `id-ID-ArdiNeural` setelan natural (laju +6%, nada -2Hz, satu klip per kalimat) + waktu kata; format sama dgn tts.py |
 | `proyek/sp-tusuk-sate-toon/` | demo Tusuk Sate 15 dtk (Ko Popo merah), tanpa VO |
 | `proyek/sp-meja-kantor/` | **video aktif**: "Meja Membelakangi Pintu" 39,6 dtk, VO gratis + musik + SFX, interior kantor siang, Ko Popo **emas** |
 | `proyek/_uji-tokoh`, `_uji-dunia`, `_uji-kopo` | lembar uji pose/jalan, aset dunia, Ko Popo merah/emas |

@@ -3,18 +3,41 @@
 
   python -m pip install edge-tts           (sekali saja)
   python tools/tts_gratis.py suara                                  daftar suara Indonesia
-  python tools/tts_gratis.py vo <proyek> --no 1 --teks "Kalimat..." [--suara id-ID-ArdiNeural] [--laju -4%] [--nada -6Hz]
+  python tools/tts_gratis.py vo <proyek> --no 1 --teks "Kalimat..." [--suara id-ID-ArdiNeural] [--laju=+6%] [--nada=-2Hz]
+                                         [--satu-tarikan] [--filter lama]
   python tools/tts.py kata <proyek>                                 kata.js dari waktu kata (sama seperti ElevenLabs)
 
 Hasil: <proyek>/assets/audio/vo-01.mp3 + vo-01.kata.json (waktu tiap kata asli dari mesin suara).
-Suara dirapikan ffmpeg: potong hening ujung, hangatkan bas, kompresi ringan, loudness -16 LUFS.
-Bawaan "Ko Popo": id-ID-ArdiNeural, laju -4%, nada -6Hz (lebih tenang & berat).
+
+Bawaan "natural" (dipilih user 2026-12-11, contoh: uji-suara/ardi-natural/D-natural-tutur.mp3):
+  - id-ID-ArdiNeural, laju +6%, nada -2Hz. Nada -6Hz + laju -4% yang lama terdengar berat dan kaku.
+  - Satu klip per kalimat: kalimat tanya nada +2Hz, kalimat <= 6 kata laju -3% (penekanan).
+    Jeda 0,32 dtk setelah titik, 0,42 setelah tanda tanya, 0,36 setelah tanda seru.
+  - Filter: buang dengung 260Hz, presence 4,5kHz, de-esser, kompresi halus, ruang kecil samar, -16 LUFS.
+  - Naskah gaya tutur ikut menentukan: "Udah", "nggak", "Coba deh", dan koma di tempat orang ambil napas.
+Suara cewek: id-ID-GadisNeural dinilai datar/jelek (2026-12-11). Kandidat yang lebih hidup (multilingual, bisa
+  bahasa Indonesia): en-US-AvaMultilingualNeural, en-US-EmmaMultilingualNeural, pt-BR-ThalitaMultilingualNeural,
+  pakai --laju=+4% --nada=+0Hz. Contoh: uji-suara/cewek/.
+--satu-tarikan = seluruh teks satu panggilan (cara lama). --filter lama = rantai ffmpeg lama (bas hangat).
+Tulis --laju=+6% / --nada=-2Hz dengan tanda '=' (tanpa itu, nilai negatif dianggap opsi).
 Catatan: butuh internet (layanan suara Microsoft Edge). Bukan suara clone; clone Ko Popo tetap di tools/tts.py.
 """
-import argparse, asyncio, json, re, shutil, subprocess, sys
+import argparse, asyncio, json, re, shutil, subprocess, sys, tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+
+RANTAI = {
+    'natural': ('highpass=f=80,equalizer=f=120:t=q:w=1:g=1,equalizer=f=260:t=q:w=1.2:g=-2.5,'
+                'equalizer=f=4500:t=q:w=1.4:g=2,deesser=i=0.4,'
+                'acompressor=threshold=-20dB:ratio=2:attack=12:release=160,'
+                'aecho=0.9:0.9:23|41:0.07|0.04,loudnorm=I=-16:TP=-1.5:LRA=11'),
+    'lama': ('highpass=f=70,equalizer=f=160:t=q:w=1:g=2.5,equalizer=f=3200:t=q:w=1.2:g=1.5,'
+             'acompressor=threshold=-18dB:ratio=2.5:attack=8:release=120,loudnorm=I=-16:TP=-1.5:LRA=9'),
+}
+JEDA = {'.': .32, '?': .42, '!': .36}   # jeda setelah kalimat, menurut tanda bacanya
+AWAL = .06                               # hening yang disisakan sebelum kata pertama tiap klip
+EKOR = 'areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse'
 
 
 def proyek(nama):
@@ -26,11 +49,34 @@ def proyek(nama):
     return p.resolve()
 
 
-def ffmpeg():
-    f = shutil.which('ffmpeg')
+def alat(nama):
+    f = shutil.which(nama)
     if not f:
-        sys.exit('ffmpeg tidak ada di PATH')
+        sys.exit(f'{nama} tidak ada di PATH')
     return f
+
+
+def ff(*a):
+    subprocess.run([alat('ffmpeg'), '-y', '-loglevel', 'error', *a], check=True)
+
+
+def durasi(f):
+    r = subprocess.run([alat('ffprobe'), '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', str(f)],
+                       capture_output=True, text=True)
+    return float(r.stdout.strip() or 0)
+
+
+def angka(s, satuan):
+    """'+6%' → 6, '-2Hz' → -2"""
+    try:
+        return int(round(float(s.replace(satuan, ''))))
+    except ValueError:
+        sys.exit(f'Nilai tidak valid: {s} (contoh: +6{satuan})')
+
+
+def kalimat(teks):
+    """pecah di . ? ! yang diikuti spasi (angka seperti 1.500 tidak terpotong)"""
+    return [k.strip() for k in re.split(r'(?<=[.?!])\s+', teks.strip()) if k.strip()]
 
 
 async def bicara(teks, suara, laju, nada, mentah):
@@ -58,29 +104,53 @@ def tempel_tanda_baca(batas, teks):
             if norm(token[k]).startswith(norm(b['w'])) or norm(b['w']).startswith(norm(token[k])):
                 w, j = token[k], k + 1
                 break
-        out.append({'w': w, 't0': round(b['t0'], 3), 't1': round(b['t1'], 3)})
+        out.append({'w': w, 't0': b['t0'], 't1': b['t1']})
     return out
+
+
+def klip(teks, suara, laju, nada, wav):
+    """satu panggilan suara → wav mono tanpa hening ujung; kembalikan waktu kata relatif awal wav"""
+    mentah = wav.with_suffix('.mp3')
+    batas = asyncio.run(bicara(teks, suara, laju, nada, mentah))
+    geser = max(0.0, (batas[0]['t0'] if batas else 0) - AWAL)
+    ff('-i', str(mentah), '-af', f'atrim=start={geser:.3f},asetpts=PTS-STARTPTS,{EKOR}', '-ar', '44100', '-ac', '1', str(wav))
+    return [{'w': k['w'], 't0': k['t0'] - geser, 't1': k['t1'] - geser} for k in tempel_tanda_baca(batas, teks)]
 
 
 def cmd_vo(a):
     p = proyek(a.proyek)
     d = p / 'assets' / 'audio'; d.mkdir(parents=True, exist_ok=True)
     nama = f'vo-{a.no:02d}'
-    mentah = d / f'.{nama}.mentah.mp3'
-    batas = asyncio.run(bicara(a.teks, a.suara, a.laju, a.nada, mentah))
-    awal = batas[0]['t0'] if batas else 0
-    geser = max(0.0, awal - .06)
-    akhir = d / f'{nama}.mp3'
-    saring = (f'atrim=start={geser:.3f},asetpts=PTS-STARTPTS,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,'
-              'highpass=f=70,equalizer=f=160:t=q:w=1:g=2.5,equalizer=f=3200:t=q:w=1.2:g=1.5,'
-              'acompressor=threshold=-18dB:ratio=2.5:attack=8:release=120,loudnorm=I=-16:TP=-1.5:LRA=9')
-    subprocess.run([ffmpeg(), '-y', '-loglevel', 'error', '-i', str(mentah), '-af', saring, '-ar', '44100', '-b:a', '192k', str(akhir)], check=True)
-    mentah.unlink(missing_ok=True)
-    kata = [{'w': k['w'], 't0': round(k['t0'] - geser, 3), 't1': round(k['t1'] - geser, 3)} for k in tempel_tanda_baca(batas, a.teks)]
+    laju0, nada0 = angka(a.laju, '%'), angka(a.nada, 'Hz')
+    potong = [a.teks.strip()] if a.satu_tarikan else kalimat(a.teks)
+    tmp = Path(tempfile.mkdtemp(prefix='tts-gratis-'))
+    try:
+        daftar, kata, t = [], [], 0.0
+        for i, k in enumerate(potong):
+            laju, nada = laju0, nada0
+            if not a.satu_tarikan:
+                if k.endswith('?'):
+                    nada += 2
+                if len(k.split()) <= 6:
+                    laju -= 3
+            wav = tmp / f'{i:02d}.wav'
+            kata += [{'w': x['w'], 't0': round(t + x['t0'], 3), 't1': round(t + x['t1'], 3)}
+                     for x in klip(k, a.suara, f'{laju:+d}%', f'{nada:+d}Hz', wav)]
+            daftar.append(wav); t += durasi(wav)
+            if i < len(potong) - 1:
+                j = max(.1, JEDA.get(k[-1], JEDA['.']) - AWAL)
+                hening = tmp / f'{i:02d}-jeda.wav'
+                ff('-f', 'lavfi', '-i', 'anullsrc=r=44100:cl=mono', '-t', f'{j:.3f}', str(hening))
+                daftar.append(hening); t += durasi(hening)
+        lst = tmp / 'daftar.txt'
+        lst.write_text(''.join(f"file '{f.as_posix()}'\n" for f in daftar), encoding='utf-8')
+        akhir = d / f'{nama}.mp3'
+        ff('-f', 'concat', '-safe', '0', '-i', str(lst), '-af', RANTAI[a.filter], '-ar', '44100', '-b:a', '192k', str(akhir))
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
     (d / f'{nama}.kata.json').write_text(json.dumps(kata, ensure_ascii=False), encoding='utf-8')
-    dur = float(subprocess.run([ffmpeg().replace('ffmpeg', 'ffprobe'), '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', str(akhir)],
-                               capture_output=True, text=True).stdout.strip() or 0)
-    print(f'OK {akhir.name}  {dur:.2f} dtk · {len(kata)} kata · {a.suara} {a.laju} {a.nada}')
+    mode = 'satu tarikan' if a.satu_tarikan else f'{len(potong)} kalimat'
+    print(f'OK {akhir.name}  {durasi(akhir):.2f} dtk | {len(kata)} kata | {mode} | {a.suara} {a.laju} {a.nada} | filter {a.filter}')
 
 
 def cmd_suara(a):
@@ -95,7 +165,9 @@ def main():
     sp = ap.add_subparsers(dest='cmd', required=True)
     sp.add_parser('suara')
     v = sp.add_parser('vo'); v.add_argument('proyek'); v.add_argument('--no', type=int, required=True); v.add_argument('--teks', required=True)
-    v.add_argument('--suara', default='id-ID-ArdiNeural'); v.add_argument('--laju', default='-4%'); v.add_argument('--nada', default='-6Hz')
+    v.add_argument('--suara', default='id-ID-ArdiNeural'); v.add_argument('--laju', default='+6%'); v.add_argument('--nada', default='-2Hz')
+    v.add_argument('--satu-tarikan', action='store_true', help='seluruh teks satu panggilan (cara lama)')
+    v.add_argument('--filter', choices=sorted(RANTAI), default='natural')
     a = ap.parse_args()
     {'vo': cmd_vo, 'suara': cmd_suara}[a.cmd](a)
 
