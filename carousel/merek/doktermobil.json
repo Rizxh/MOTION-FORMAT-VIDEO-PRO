@@ -1,0 +1,61 @@
+{
+  "id": "doktermobil",
+  "nama": "Dokter Mobil",
+  "wordmark": "DOKTER MOBIL",
+  "deskriptor": "Spesialis AC & Tune Up",
+  "handle": "@doktermobil",
+  "handle_terverifikasi": true,
+  "sapaan": "kamu",
+  "audiens": "Pemilik mobil, mayoritas pria 35 sampai 60 tahun. Praktis, tidak suka basa basi, takut ditembak harga.",
+  "nada": "Lugas, membantu, seperti mekanik senior yang jujur. Tidak menakut nakuti, tidak jualan keras.",
+  "logo": "brand/doktermobil/logo-doktermobil.png",
+  "lockup": "mark+teks",
+  "warna": {
+    "latar": "#FAFAFA",
+    "tinta": "#1A0E0E",
+    "teks": "#5C5550",
+    "redup": "#6B6560",
+    "garis": "#ECE8E6",
+    "aksen": "#EB1C23",
+    "aksen_teks": "#C8141B",
+    "progres": "#EB1C23",
+    "progres_jalur": "rgba(26,14,14,0.08)",
+    "tombol": null,
+    "tombol_teks": null,
+    "watermark": "#1A0E0E",
+    "watermark_opasitas": 0.035
+  },
+  "font": {
+    "judul": "Plus Jakarta Sans",
+    "judul_berat": 800,
+    "judul_kapital": false,
+    "teks": "Plus Jakarta Sans",
+    "angka": "Plus Jakarta Sans",
+    "angka_berat": 300,
+    "catatan": null,
+    "google": "family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800"
+  },
+  "skala": {
+    "hook": 32,
+    "judul": 26,
+    "teks": 14.5,
+    "cta": 27
+  },
+  "cta": {
+    "ajakan": "Booking servis via WhatsApp, link di bio.",
+    "tombol": null
+  },
+  "aturan_copy": {
+    "larang_tanda_hubung": true,
+    "maks_kata_hook": 12,
+    "frasa_terlarang": ["dijamin", "garansi", "terbaik", "nomor satu", "no. 1", "100%", "termurah", "paling murah", "pasti sembuh"],
+    "catatan": "Tanpa tanda pisah apa pun, termasuk kata ulang (tulis 'benar benar'). Angka hanya dari data asli dengan sumber."
+  },
+  "tagar_dasar": ["#doktermobil", "#servismobil", "#bengkelmobil", "#tipsmobil"],
+  "pilar_topik": [
+    {"pilar": "AC", "contoh": ["AC tidak dingin, jangan buru buru isi freon", "AC bau apek, filter kabin atau evaporator", "Kenapa AC dingin di pagi, panas di siang", "Freon R12 dan R134a, kenapa diganti"]},
+    {"pilar": "Tune up", "contoh": ["Tanda busi minta diganti", "Mesin brebet saat lampu merah", "Tune up itu apa saja yang dicek", "Throttle body kotor, gejalanya"]},
+    {"pilar": "Rem dan keselamatan", "contoh": ["Pedal rem terasa dalam", "Bunyi cit saat mengerem", "Minyak rem juga punya umur", "Urutan servis kalau budget terbatas"]},
+    {"pilar": "Mitos atau fakta", "contoh": ["Oli hitam pekat tanda harus ganti", "Panaskan mesin harus lama", "Ban gundul cuma soal grip hujan"]}
+  ]
+}

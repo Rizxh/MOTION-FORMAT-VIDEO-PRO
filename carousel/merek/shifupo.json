@@ -1,0 +1,61 @@
+{
+  "id": "shifupo",
+  "nama": "Shifu Po",
+  "wordmark": "SHIFU PO",
+  "deskriptor": "Feng Shui & BaZi",
+  "handle": "@shifupo.official",
+  "handle_terverifikasi": false,
+  "sapaan": "Anda",
+  "audiens": "Pemilik rumah, usaha, dan keluarga 28 sampai 55 tahun yang ingin menata rumah atau bisnis dengan tenang.",
+  "nada": "Tenang, berwibawa, hangat. Feng Shui sebagai arah dan penataan, bukan klenik. Pisahkan dampak nyata dari sudut pandang Feng Shui.",
+  "logo": "brand/shifupo/logo-shifupo-red.png",
+  "lockup": "logo-penuh",
+  "warna": {
+    "latar": "#F8F4EC",
+    "tinta": "#12100E",
+    "teks": "#4A4239",
+    "redup": "#5E554B",
+    "garis": "#E2D7C3",
+    "aksen": "#A8161D",
+    "aksen_teks": "#A8161D",
+    "progres": "#9C7A35",
+    "progres_jalur": "rgba(18,16,14,0.10)",
+    "tombol": "#C9A45C",
+    "tombol_teks": "#12100E",
+    "watermark": "#9C7A35",
+    "watermark_opasitas": 0.07
+  },
+  "font": {
+    "judul": "Cinzel",
+    "judul_berat": 700,
+    "judul_kapital": true,
+    "teks": "Plus Jakarta Sans",
+    "angka": "Cinzel",
+    "angka_berat": 700,
+    "catatan": "Caveat",
+    "google": "family=Cinzel:wght@700;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Caveat:wght@700"
+  },
+  "skala": {
+    "hook": 27,
+    "judul": 21,
+    "teks": 14.5,
+    "cta": 22
+  },
+  "cta": {
+    "ajakan": "Konsultasi via WhatsApp, link di bio.",
+    "tombol": "Konsultasi via WhatsApp"
+  },
+  "aturan_copy": {
+    "larang_tanda_hubung": false,
+    "maks_kata_hook": 9,
+    "frasa_terlarang": ["dijamin", "pasti kaya", "pasti jodoh", "pasti laku", "sial", "celaka", "malapetaka", "bencana", "kutukan", "tolak bala", "100%"],
+    "catatan": "Tanpa janji hasil pasti, tanpa menakut nakuti, tanpa angka karangan. Kata ulang boleh pakai tanda hubung (begitu-begitu), tanda pisah panjang tetap dilarang."
+  },
+  "tagar_dasar": ["#shifupo", "#fengshui", "#fengshuirumah", "#tatarumah"],
+  "pilar_topik": [
+    {"pilar": "Rumah", "contoh": ["Rumah tusuk sate", "Buka pintu langsung lihat pintu belakang", "Tangga lurus ke pintu depan", "Sebelum pindah rumah, cek ini dulu"]},
+    {"pilar": "Kamar", "contoh": ["Cermin menghadap ranjang", "Ranjang di bawah balok", "Kepala ranjang menempel jendela"]},
+    {"pilar": "Kantor dan usaha", "contoh": ["Meja membelakangi pintu", "Toko sepi padahal sebelah ramai", "Kasir menghadap pintu keluar"]},
+    {"pilar": "BaZi", "contoh": ["Shio Anda tahun depan, sikap yang perlu dijaga", "BaZi itu apa, bukan ramalan"]}
+  ]
+}
